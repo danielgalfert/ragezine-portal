@@ -11,7 +11,9 @@ def _name_part(value, fallback):
 
 def submission_document_filename(document):
     """Use the name shown on the submission form for every stored document."""
-    submission = document.submission
+    submission = getattr(document, "submission", None)
+    if submission is None:
+        return Path(document.original_filename or document.file.name).name
     artist = submission.artist.artist_name if submission.artist_id else submission.artist_name
     title = document.work.title if document.work_id else submission.title
     suffix = Path(document.original_filename or document.file.name).suffix.lower()
