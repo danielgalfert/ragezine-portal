@@ -10,3 +10,16 @@
 	redir / /login 308
 	reverse_proxy nginx:80
 }
+
+submissions.ragezine.com {
+	header Strict-Transport-Security "max-age=31536000"
+	@staff_pages path /login /dashboard /dashboard/*
+	redir @staff_pages https://admin.submissions.ragezine.com{uri} 308
+	reverse_proxy nginx:80
+}
+
+admin.submissions.ragezine.com {
+	header Strict-Transport-Security "max-age=31536000"
+	redir / /login 308
+	reverse_proxy nginx:80
+}
