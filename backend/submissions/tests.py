@@ -781,7 +781,7 @@ class SubmissionDownloadsTests(TestCase):
         self.assertIn("Poetry", workbook.sheetnames)
         self.assertIn("Long form writing", workbook.sheetnames)
         self.assertNotIn("TBD", workbook.sheetnames)
-        self.assertIn("Uncategorized", workbook.sheetnames)
+        self.assertNotIn("Uncategorized", workbook.sheetnames)
         self.assertIn("Votes", workbook.sheetnames)
         self.assertIn("Comments", workbook.sheetnames)
         self.assertIn("Files", workbook.sheetnames)

@@ -18,7 +18,7 @@ from rest_framework.permissions import IsAdminUser
 from submissions.api.throttles import StaffExportThrottle
 from submissions.api.permissions import CanExportAllSubmissions
 from submissions.filenames import submission_document_filename
-from submissions.models import Submission, SubmissionDocument, SubmissionVote, Work
+from submissions.models import PUBLIC_CATEGORY_VALUES, Submission, SubmissionDocument, SubmissionVote, Work
 from submissions.repositories import SubmissionRepository
 from submissions.serializers import country_name, origin_codes
 from submissions.utils import sanitize_single_line
@@ -345,9 +345,14 @@ def _build_excel_workbook(submissions=None):
         submissions_sheet.append(_submission_excel_row(submission, works))
     _finish_excel_sheet(submissions_sheet, SUBMISSION_COLUMNS)
 
-    categories = [(submission_type.value, submission_type.label) for submission_type in Submission.SubmissionType]
-    categories.append(("uncategorized", "Uncategorized"))
-    known_types = {value for value, _ in categories}
+    known_types = set(Submission.SubmissionType.values)
+    used_types = {work.submission_type for _, works in records for work in works}
+    categories = [
+        (value, label) for value, label in Submission.SubmissionType.choices
+        if value in PUBLIC_CATEGORY_VALUES or value in used_types
+    ]
+    if any(value not in known_types for value in used_types):
+        categories.append(("uncategorized", "Uncategorized"))
     category_sheets = {
         value: _add_excel_sheet(workbook, label.replace("/", "-"), PIECE_COLUMNS)
         for value, label in categories

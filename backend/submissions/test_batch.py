@@ -13,7 +13,7 @@ from rest_framework.test import APIClient
 from openpyxl import load_workbook
 
 from submissions.api.downloads import _build_excel_workbook
-from submissions.models import Artist, Submission, SubmissionComment, SubmissionDocument, SubmissionVote, Tag, Work
+from submissions.models import Artist, PUBLIC_CATEGORY_VALUES, Submission, SubmissionComment, SubmissionDocument, SubmissionVote, Tag, Work
 from submissions.repositories import SubmissionDocumentRepository
 
 
@@ -126,6 +126,9 @@ class SubmissionBatchTests(TestCase):
 
         workbook_bytes, _ = _build_excel_workbook()
         workbook = load_workbook(BytesIO(workbook_bytes))
+        self.assertEqual(len(workbook.sheetnames), len(PUBLIC_CATEGORY_VALUES) + 5)
+        self.assertNotIn("Other", workbook.sheetnames)
+        self.assertNotIn("Uncategorized", workbook.sheetnames)
         headers = [cell.value for cell in workbook["Photography"][1]]
         row = dict(zip(headers, [cell.value for cell in workbook["Photography"][2]]))
         self.assertEqual(row["Categories"], "Photography, Collage, Poetry")
