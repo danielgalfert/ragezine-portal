@@ -26,11 +26,26 @@ export default function SubmissionPage() {
             </h1>
             <p className="hero-subtitle">SUBMISSION PORTAL</p>
             <div className="hero-description">
-              <p>RAGE Zine is a global multidisciplinary print and digital zine &amp; platform exploring the theme of feminist rage.</p>
-              <p>We are looking for submissions of all kinds of writing, art &amp; content about feminist rage or showcasing feminist rage. Multidisciplinarity is a core value for us, so we welcome submissions covering a range of topics and disciplines, including politics, literature, art, gender, LGBTQIA+ rights, global health, science, education, psychology, sexuality, visual culture and more. We also publish a range of forms and mediums, including but not limited to articles, poems, photography, painting, comics, collage, film stills and digital art.</p>
-              <p>We particularly encourage submissions to go beyond the obvious scope of theme and are particularly keen on experimental, bold and fresh feminist submissions.</p>
-              <p>We are primarily looking for finalised submissions, but do not hesitate to get in touch if you have an idea and would like some feedback or support creating your submission. We also reach out to select creators for commissioned contributions and/or interviews.</p>
-              <p>Please note that we are a fully not-for-profit and volunteer driven platform and this is an unpaid opportunity.</p>
+              <div className="hero-description-section">
+                <h2>How can our feminist rage change the world?</h2>
+                <p>RAGE Zine is an annual global feminist print and digital zine exploring the theme of feminist rage. We feature a range of voices in the zine: from emerging writers to established artists, from all regions and countries around the world.</p>
+              </div>
+              <div className="hero-description-section">
+                <h2>What we’re looking for</h2>
+                <p>We are looking for submissions of all kinds of writing, art, projects and everything in between exploring feminist rage or showcasing it. Multidisciplinarity is a core value for us, so we are looking for work covering a range of themes and disciplines, including politics, literature, art, gender, LGBTQIA+ rights, global health, science, education, psychology, sexuality, visual culture and more. The same goes for form, We also publish a range of forms and mediums, including but not limited to articles, poems, photography, painting, interviews, comics, collage, film stills and digital art, with plenty of work that doesn’t fit neatly into any category.</p>
+                <p>We’re especially drawn to original pieces that push beyond the obvious scope of the theme. If your work is experimental, bold or playful, we really want to hear from you.</p>
+              </div>
+              <div className="hero-description-section">
+                <h2>How it works</h2>
+                <p>We are primarily looking for finalised submissions, but if you have an idea that’s still taking shape, please feel free to send us an email and we’d be happy to provide some guidance. We also reach out to some writers, artists and creators directly for commissioned pieces and interviews.</p>
+                <p>Space in our annual print zine is limited – we usually include somewhere between 50 and 60 pieces, and last year received more than 500 submissions – so we sadly can&apos;t include everything we receive. Because our HQ is in Copenhagen, around a quarter of each issue features submissions from Copenhagen and the rest of Denmark, and the other three quarters showcase work from around the world.</p>
+                <p>Please note that RAGE Zine is fully not-for-profit and run entirely by volunteers, so we unfortunately aren’t able to pay contributors at the moment. All contributors are welcome to buy the printed zine at a special contributor’s price, and the digital zine is accessible to all on Issuu.</p>
+                <p>Zines are sold at a price covering printing costs, with a small contribution to cover the costs of running RAGE Zine. Any profits are donated to a charity chosen by the RAGE Zine collective (previously to emergency aid for Palestinian women through Women for Women International).</p>
+              </div>
+              <div className="hero-description-section">
+                <h2>How to submit</h2>
+                <p>All submissions now go through this new submissions portal. We can&apos;t accept work sent by email or social media, so please use the portal by filling the form below to make sure your submissions reach us.</p>
+              </div>
             </div>
           </div>
         </div>
@@ -58,3 +73,4 @@ export default function SubmissionPage() {
     </div>
   );
 }
+
