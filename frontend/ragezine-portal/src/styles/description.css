@@ -115,11 +115,23 @@
 
 .hero-description {
   display: grid;
-  gap: 0.75em;
-  width: min(68ch, 100%);
-  margin-top: 1.4em;
-  font-size: 0.183em;
+  gap: clamp(28px, 4vw, 44px);
+  width: min(72ch, 100%);
+  margin-top: clamp(32px, 4vw, 56px);
+  font-size: clamp(16px, 1.5vw, 20px);
   text-align: left;
+}
+
+.hero-description-section {
+  display: grid;
+  gap: 0.75em;
+}
+
+.portal-page .hero-description h2 {
+  font-family: "NewEdge666SemiBold", sans-serif;
+  font-size: 1.4em;
+  line-height: 1.2;
+  text-transform: none;
 }
 
 .hero-copy .hero-description p {
@@ -291,3 +303,4 @@
     text-align: center;
   }
 }
+
