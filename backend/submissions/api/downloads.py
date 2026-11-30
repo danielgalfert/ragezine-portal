@@ -44,6 +44,7 @@ SUBMISSION_COLUMNS = [
     ("piece_count", "Piece Count"),
     ("piece_titles", "Piece Titles"),
     ("submission_type", "Type"),
+    ("categories", "Categories"),
     ("tags", "Tags"),
     ("vote_yes", "Yes Votes"),
     ("vote_no", "No Votes"),
@@ -57,6 +58,7 @@ PIECE_COLUMNS = [
     ("artist_name", "Artist Name"),
     ("title", "Title"),
     ("submission_type", "Type"),
+    ("categories", "Categories"),
     ("description", "Description"),
     ("year", "Year"),
     ("language", "Language"),
@@ -158,6 +160,7 @@ def _format_piece_details(work, position):
         f"Piece {position}",
         f"Title: {work.title}",
         f"Submission Type: {work.get_submission_type_display()} ({work.submission_type})",
+        f"Categories: {_category_names(work)}",
         f"Year: {work.year or '-'}",
         f"Description: {work.description or '-'}",
         f"Language: {work.language}",
@@ -184,7 +187,7 @@ def _format_submission_summary(submission):
     lines = _submission_detail_lines(submission)
     lines.extend(["", "Pieces:"])
     for position, work in enumerate(_works(submission), start=1):
-        lines.append(f"{position}. {work.title} ({work.get_submission_type_display()})")
+        lines.append(f"{position}. {work.title} ({_category_names(work)})")
     return "\n".join(lines) + "\n"
 
 
@@ -204,6 +207,11 @@ def _excel_datetime(value):
 
 def _piece_id(work):
     return work.pk if isinstance(work, Work) else ""
+
+
+def _category_names(work):
+    labels = dict(Submission.SubmissionType.choices)
+    return ", ".join(labels.get(value, value) for value in (work.categories or [work.submission_type]) if value)
 
 
 def _submission_excel_row(submission, works):
@@ -226,6 +234,7 @@ def _submission_excel_row(submission, works):
         "piece_count": len(works),
         "piece_titles": ", ".join(work.title for work in works),
         "submission_type": ", ".join(work.get_submission_type_display() for work in works),
+        "categories": "; ".join(_category_names(work) for work in works),
         "tags": ", ".join(tag.name for tag in submission.tags.all()),
         "vote_total": sum(vote_counts.values()),
     }
@@ -241,6 +250,7 @@ def _piece_excel_row(submission, work, position, known_types):
         "artist_name": (submission.artist or submission).artist_name,
         "title": work.title,
         "submission_type": work.get_submission_type_display() if work.submission_type in known_types else "Uncategorized",
+        "categories": _category_names(work),
         "description": work.description,
         "year": work.year,
         "language": work.language,
@@ -339,7 +349,7 @@ def _build_excel_workbook(submissions=None):
     categories.append(("uncategorized", "Uncategorized"))
     known_types = {value for value, _ in categories}
     category_sheets = {
-        value: _add_excel_sheet(workbook, label, PIECE_COLUMNS)
+        value: _add_excel_sheet(workbook, label.replace("/", "-"), PIECE_COLUMNS)
         for value, label in categories
     }
     for submission, works in records:

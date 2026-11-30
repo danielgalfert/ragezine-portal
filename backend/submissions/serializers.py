@@ -10,7 +10,7 @@ from django.db.models import Count
 from django.urls import reverse
 from rest_framework import serializers
 
-from .models import Artist, Submission, SubmissionComment, SubmissionDocument, SubmissionLink, SubmissionVote, Tag, Work
+from .models import Artist, PUBLIC_CATEGORY_VALUES, Submission, SubmissionComment, SubmissionDocument, SubmissionLink, SubmissionVote, Tag, Work
 from submissions.filenames import submission_document_filename
 from submissions.preview import preview_kind as get_preview_kind
 from submissions.utils import sanitize_multiline, sanitize_single_line
@@ -75,6 +75,18 @@ class CountryOriginField(serializers.ListField):
 
     def to_representation(self, value):
         return super().to_representation(origin_codes(value))
+
+
+class SubmissionCategoriesField(serializers.ListField):
+    def to_internal_value(self, data):
+        if isinstance(data, list) and len(data) == 1 and isinstance(data[0], str) and data[0].startswith("["):
+            data = data[0]
+        if isinstance(data, str):
+            try:
+                data = json.loads(data)
+            except ValueError as error:
+                raise serializers.ValidationError("Select one or more categories.") from error
+        return super().to_internal_value(data)
 
 
 class SubmissionDocumentSerializer(serializers.ModelSerializer):
@@ -148,7 +160,7 @@ class WorkSerializer(serializers.ModelSerializer):
     class Meta:
         model = Work
         fields = [
-            "id", "position", "title", "submission_type", "year", "description",
+            "id", "position", "title", "submission_type", "categories", "year", "description",
             "language", "published_elsewhere", "published_where", "anything_else",
             "documents", "links", "created_at", "updated_at",
         ]
@@ -212,6 +224,13 @@ class SubmissionSerializer(serializers.ModelSerializer):
     volume = serializers.IntegerField(read_only=True)
     batch_id = serializers.UUIDField(read_only=True)
     batch_position = serializers.IntegerField(read_only=True)
+    submission_type = serializers.ChoiceField(choices=Submission.SubmissionType.choices, required=False)
+    categories = SubmissionCategoriesField(
+        child=serializers.ChoiceField(choices=[(value, value) for value in PUBLIC_CATEGORY_VALUES]),
+        required=False,
+        allow_empty=False,
+        max_length=len(PUBLIC_CATEGORY_VALUES),
+    )
     email = serializers.EmailField(required=True, allow_blank=False)
     description = serializers.CharField(required=False, allow_blank=True, max_length=10000)
     short_bio = serializers.CharField(max_length=4000)
@@ -249,6 +268,7 @@ class SubmissionSerializer(serializers.ModelSerializer):
             "year",
             "description",
             "submission_type",
+            "categories",
             "volume",
             "artist",
             "works",
@@ -336,6 +356,11 @@ class SubmissionSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 "Submission type must be one of the allowed options."
             )
+        return value
+
+    def validate_categories(self, value):
+        if len(set(value)) != len(value):
+            raise serializers.ValidationError("Select each category once.")
         return value
 
     def validate_artist_name(self, value):
@@ -427,6 +452,17 @@ class SubmissionSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         request = self.context.get("request")
+
+        categories = attrs.get("categories")
+        primary = attrs.get("submission_type")
+        if categories:
+            if primary and primary != categories[0]:
+                raise serializers.ValidationError({"submission_type": "The primary category must be the first selected category."})
+            attrs["submission_type"] = categories[0]
+        elif primary:
+            attrs["categories"] = [primary]
+        elif self.instance is None:
+            raise serializers.ValidationError({"categories": "Select at least one category."})
 
         text_files = []
         visuals = []

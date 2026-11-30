@@ -42,7 +42,7 @@ ARTIST_FIELDS = {
     "submitted_before", "featured_before",
 }
 PIECE_FIELDS = {
-    "submission_type", "title", "description", "year", "language",
+    "submission_type", "categories", "title", "description", "year", "language",
     "text_links", "visual_links", "video_links", "other_links", "named_links",
     "published_elsewhere", "published_where", "anything_else",
 }
@@ -194,7 +194,7 @@ class SubmissionViewSet(viewsets.ModelViewSet):
         available_types.update(work_category(value) for value in Submission.objects.filter(works__isnull=True).values_list("submission_type", flat=True))
         type_order = [choice for choice, _ in Submission.SubmissionType.choices] + ["uncategorized"]
         summary = [
-            {"type": work_type, "label": work_type.replace("_", " "), "count": matching_types[work_type]}
+            {"type": work_type, "label": dict(Submission.SubmissionType.choices).get(work_type, work_type.replace("_", " ")), "count": matching_types[work_type]}
             for work_type in type_order if work_type in available_types
         ]
         tags = TagSerializer(Tag.objects.filter(submissions__isnull=False).distinct(), many=True).data

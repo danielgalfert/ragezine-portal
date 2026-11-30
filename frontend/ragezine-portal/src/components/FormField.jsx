@@ -1,6 +1,7 @@
 import { cloneElement, isValidElement, useId } from "react";
 
 import CountrySelect from "./CountrySelect";
+import CategorySelect from "./CategorySelect";
 import LanguageSelect from "./LanguageSelect";
 
 export default function FormField({ label, children, id, help }) {
@@ -8,7 +9,7 @@ export default function FormField({ label, children, id, help }) {
   const fieldId = id || generatedId;
   const helpId = `${fieldId}-help`;
   const isSingleControl = isValidElement(children) && (
-    CountrySelect === children.type || LanguageSelect === children.type ||
+    CountrySelect === children.type || CategorySelect === children.type || LanguageSelect === children.type ||
     ["input", "select", "textarea"].includes(children.type)
   );
 

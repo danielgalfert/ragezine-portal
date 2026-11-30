@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { getSession, logoutUser } from "../services/authService";
+import { categoryLabel } from "../utils/submissionCategories";
 import {
   addSubmissionComment,
   addSubmissionTag,
@@ -147,7 +148,7 @@ function WorkBlock({ work, number }) {
       </div>
       <dl className="details-grid">
         <Detail label="Title" value={work.title} />
-        <Detail label="Type" value={work.submission_type?.replaceAll("_", " ")} />
+        <Detail label="Categories" value={(work.categories?.length ? work.categories : [work.submission_type]).filter(Boolean).map(categoryLabel).join(", ")} />
         <Detail label="Year" value={work.year} />
         <Detail label="Language" value={work.language} />
         <Detail label="Description" value={work.description} />
@@ -373,7 +374,7 @@ export default function SubmissionDetailsPage() {
 
               {(submission.works?.length ? submission.works : [{
                 id: `legacy-${submission.id}`, title: submission.title,
-                submission_type: submission.submission_type, year: submission.year,
+                submission_type: submission.submission_type, categories: submission.categories, year: submission.year,
                 description: submission.description, language: submission.language,
                 published_elsewhere: submission.published_elsewhere,
                 published_where: submission.published_where, anything_else: submission.anything_else,

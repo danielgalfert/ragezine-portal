@@ -12,6 +12,7 @@ from django.core import mail
 from rest_framework.test import APIClient
 from openpyxl import load_workbook
 
+from submissions.api.downloads import _build_excel_workbook
 from submissions.models import Artist, Submission, SubmissionComment, SubmissionDocument, SubmissionVote, Tag, Work
 from submissions.repositories import SubmissionDocumentRepository
 
@@ -101,6 +102,34 @@ class SubmissionBatchTests(TestCase):
 
         self.assertEqual(response.status_code, 201)
         self.assertEqual(Work.objects.get().language, "English, Hokkien")
+
+    def test_saves_all_categories_and_filters_by_the_first(self):
+        pieces = [{
+            **self.pieces[0],
+            "submission_type": "photography",
+            "categories": ["photography", "collage", "poetry"],
+        }]
+        upload = SimpleUploadedFile("piece.pdf", b"%PDF-1.4\ncontent", content_type="application/pdf")
+        with patch("submissions.api.submission_views.send_batch_receipt"):
+            response = self.post_batch(pieces=pieces, submission_0_text_files=upload)
+
+        self.assertEqual(response.status_code, 201)
+        work = Work.objects.get()
+        self.assertEqual(work.submission_type, "photography")
+        self.assertEqual(work.categories, ["photography", "collage", "poetry"])
+        self.assertEqual(response.data["submission"]["works"][0]["categories"], work.categories)
+
+        reviewer = get_user_model().objects.create_user(username="category-reviewer", password="test-password", is_staff=True)
+        self.client.force_authenticate(reviewer)
+        self.assertEqual(self.client.get("/api/submissions/dashboard/?type=photography").data["count"], 1)
+        self.assertEqual(self.client.get("/api/submissions/dashboard/?type=collage").data["count"], 0)
+
+        workbook_bytes, _ = _build_excel_workbook()
+        workbook = load_workbook(BytesIO(workbook_bytes))
+        headers = [cell.value for cell in workbook["Photography"][1]]
+        row = dict(zip(headers, [cell.value for cell in workbook["Photography"][2]]))
+        self.assertEqual(row["Categories"], "Photography, Collage, Poetry")
+        self.assertEqual(workbook["Collage"].max_row, 1)
 
     def test_work_download_contains_only_selected_work(self):
         first_file = SimpleUploadedFile("first.pdf", b"%PDF-1.4\nfirst", content_type="application/pdf")

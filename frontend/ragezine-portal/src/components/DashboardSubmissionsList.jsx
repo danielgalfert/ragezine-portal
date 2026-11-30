@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { downloadSubmissionArchive, downloadWorkArchive } from "../services/downloadService";
 import { deleteSubmission, getDashboardSubmissions } from "../services/submissionService";
 import { matchingWorks, workCategory } from "../utils/submissionSearch";
+import { categoryLabel } from "../utils/submissionCategories";
 
 const PAGE_SIZE = 20;
 
@@ -83,7 +84,7 @@ function SubmissionGroup({ submission, works, onDelete, deletingId, canDeleteSub
           <div className="dashboard-block-row" key={work.id || `legacy-${submission.id}-${index}`}>
             <strong className="dashboard-block-title">{work.title}</strong>
             {work.description && <p className="dashboard-block-description">{work.description}</p>}
-            <span className="dashboard-block-type">{workCategory(work).replaceAll("_", " ")}</span>
+            <span className="dashboard-block-type">{categoryLabel(workCategory(work))}</span>
             <button
               type="button"
               className="smallBtn dashboard-block-download"

@@ -798,6 +798,7 @@ class SubmissionDownloadsTests(TestCase):
             "Artist Name",
             "Title",
             "Type",
+            "Categories",
             "Description",
             "Year",
             "Language",
@@ -815,6 +816,7 @@ class SubmissionDownloadsTests(TestCase):
         self.assertEqual(row["Title"], "Spreadsheet Piece")
         self.assertEqual(row["Year"], "2026")
         self.assertEqual(row["Type"], "Long form writing")
+        self.assertEqual(row["Categories"], "Long form writing")
         self.assertEqual(row["Artist Name"], "Artist Two")
         self.assertEqual((row["File Count"], row["Link Count"]), (0, 1))
 
