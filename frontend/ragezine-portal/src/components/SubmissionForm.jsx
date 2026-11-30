@@ -479,7 +479,7 @@ export default function SubmissionForm() {
                 {works.length > 1 && <button type="button" className="smallBtn portal-work-remove" aria-label={`Remove submission ${index + 1}`} onClick={() => setWorks((current) => current.filter((item) => item.key !== work.key))}><svg className="portal-work-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12" /></svg>remove submission</button>}
               </div>
               <div className="portal-grid portal-work-core">
-                <FormField id={`work-${work.key}-type`} label="Categories *" help="The first category you select is the primary category.">
+                <FormField id={`work-${work.key}-type`} label="Categories *">
                   <CategorySelect value={work.categories} onChange={(categories) => updateWork(work.key, "categories", categories)} />
                 </FormField>
                 <FormField id={`work-${work.key}-title`} label="Title of your submission *">
