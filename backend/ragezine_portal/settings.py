@@ -182,7 +182,6 @@ SUBMISSION_EMAIL_SUBJECT = os.getenv(
     "SUBMISSION_EMAIL_SUBJECT",
     "Thank you for submitting to RAGE Zine",
 )
-SUBMISSION_EMAIL_BODY = os.getenv("SUBMISSION_EMAIL_BODY", "")
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_I18N = True

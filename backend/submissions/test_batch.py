@@ -415,7 +415,7 @@ class SubmissionBatchTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, ["artist@example.com"])
         self.assertEqual(mail.outbox[0].from_email, "submissions@ragezine.com")
-        self.assertIn(f"Submission ID: {response.data['submission']['id']}", mail.outbox[0].body)
+        self.assertIn(f"SUBMISSION REFERENCE\n\n#{response.data['submission']['id']}", mail.outbox[0].body)
         self.assertNotIn("First Piece", mail.outbox[0].body)
         self.assertNotIn("Second Piece", mail.outbox[0].body)
 
@@ -429,7 +429,7 @@ class SubmissionBatchTests(TestCase):
         second = self.post_batch(pieces=[later])
         self.assertEqual((first.status_code, second.status_code), (201, 201))
         self.assertEqual(len(mail.outbox), 2)
-        self.assertIn(f"Submission ID: {second.data['submission']['id']}", mail.outbox[1].body)
+        self.assertIn(f"SUBMISSION REFERENCE\n\n#{second.data['submission']['id']}", mail.outbox[1].body)
         self.assertNotIn("Later Piece", mail.outbox[1].body)
         self.assertNotIn("Second Piece", mail.outbox[1].body)
         self.assertNotEqual(first.data["submission"]["id"], second.data["submission"]["id"])
