@@ -32,6 +32,15 @@ test("keyword and type filters show only matching piece rows", () => {
   assert.deepEqual(matchingWorks(grouped, "painted", "visual_art").map((work) => work.title), ["River Pattern"]);
 });
 
+test("category filters use the first selected category", () => {
+  const grouped = {
+    artist_name: "Ari",
+    works: [{ title: "Archive collage", submission_type: "archival_found_material", categories: ["archival_found_material", "collage"] }],
+  };
+  assert.equal(matchingWorks(grouped, "", "archival_found_material").length, 1);
+  assert.equal(matchingWorks(grouped, "", "collage").length, 0);
+});
+
 test("dashboard search includes close title spellings without matching unrelated short words", () => {
   const grouped = {
     id: 3,

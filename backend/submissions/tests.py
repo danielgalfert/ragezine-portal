@@ -781,7 +781,7 @@ class SubmissionDownloadsTests(TestCase):
         self.assertIn("Poetry", workbook.sheetnames)
         self.assertIn("Long form writing", workbook.sheetnames)
         self.assertNotIn("TBD", workbook.sheetnames)
-        self.assertIn("Uncategorized", workbook.sheetnames)
+        self.assertNotIn("Uncategorized", workbook.sheetnames)
         self.assertIn("Votes", workbook.sheetnames)
         self.assertIn("Comments", workbook.sheetnames)
         self.assertIn("Files", workbook.sheetnames)
@@ -798,6 +798,7 @@ class SubmissionDownloadsTests(TestCase):
             "Artist Name",
             "Title",
             "Type",
+            "Categories",
             "Description",
             "Year",
             "Language",
@@ -815,6 +816,7 @@ class SubmissionDownloadsTests(TestCase):
         self.assertEqual(row["Title"], "Spreadsheet Piece")
         self.assertEqual(row["Year"], "2026")
         self.assertEqual(row["Type"], "Long form writing")
+        self.assertEqual(row["Categories"], "Long form writing")
         self.assertEqual(row["Artist Name"], "Artist Two")
         self.assertEqual((row["File Count"], row["Link Count"]), (0, 1))
 
@@ -856,7 +858,6 @@ class SubmissionEmailTests(TestCase):
         EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
         SUBMISSION_EMAIL_FROM="submissions@ragezine.com",
         SUBMISSION_EMAIL_SUBJECT="Thank you for submitting to Rage Zine",
-        SUBMISSION_EMAIL_BODY="Thank you for submitting to Rage Zine.",
     )
     def test_send_submission_receipt_only_to_artist_without_attachments(self):
         submission = Submission.objects.create(
@@ -895,13 +896,18 @@ class SubmissionEmailTests(TestCase):
         self.assertEqual(sent, 1)
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].from_email, settings.SUBMISSION_EMAIL_FROM)
-        self.assertEqual(mail.outbox[0].subject, settings.SUBMISSION_EMAIL_SUBJECT)
-        self.assertIn("Thank you for submitting to Rage Zine.", mail.outbox[0].body)
+        self.assertEqual(mail.outbox[0].subject, "Thank you for submitting to RAGE Zine")
+        self.assertTrue(mail.outbox[0].body.startswith("RAGE ZINE\n\nHi Artist Mail,"))
+        self.assertIn("Thank you so much for submitting your work to RAGE Zine Volume 4!", mail.outbox[0].body)
         self.assertIn("Hi Artist Mail,", mail.outbox[0].body)
-        self.assertIn("We received your submission.", mail.outbox[0].body)
-        self.assertIn("Submissions are being reviewed", mail.outbox[0].body)
-        self.assertIn("contact you at this email address to let you know the outcome", mail.outbox[0].body)
-        self.assertIn(f"Submission ID: {submission.pk}", mail.outbox[0].body)
+        self.assertIn("We have received your submission(s)", mail.outbox[0].body)
+        self.assertIn(f"SUBMISSION REFERENCE\n\n#{submission.pk}", mail.outbox[0].body)
+        self.assertIn("What happens next?", mail.outbox[0].body)
+        self.assertIn("Submissions close on 1 February 2027", mail.outbox[0].body)
+        self.assertIn("RAGE Zine Vol. 4 will launch in Copenhagen in June 2027.", mail.outbox[0].body)
+        self.assertIn("All the love & rage,\n\nRAGE Zine", mail.outbox[0].body)
+        self.assertIn("submit@ragezine.com", mail.outbox[0].body)
+        self.assertTrue(mail.outbox[0].body.rstrip().endswith("Please save this email as confirmation of your submission."))
         self.assertEqual(mail.outbox[0].to, ["artist.mail@example.com"])
         self.assertNotIn("Detailed description", mail.outbox[0].body)
         self.assertEqual(mail.outbox[0].attachments, [])
@@ -910,10 +916,12 @@ class SubmissionEmailTests(TestCase):
         self.assertEqual(len(mail.outbox[0].alternatives), 1)
         html, content_type = mail.outbox[0].alternatives[0]
         self.assertEqual(content_type, "text/html")
-        self.assertIn("Thank you for your submission.", html)
-        self.assertIn(f"Submission ID: {submission.pk}", html)
-        self.assertIn("Submissions are being reviewed", html)
-        self.assertIn("contact you at this email address to let you know the outcome", html)
+        self.assertIn("Thank you so much for submitting your work to RAGE Zine Volume 4!", html)
+        self.assertIn(f"#{submission.pk}", html)
+        self.assertIn("What happens next?</strong>", html)
+        self.assertIn("font-size:16px;line-height:1.7;\"><strong>What happens next?", html)
+        self.assertIn("#FF3B1F", html)
+        self.assertIn("Please save this email as confirmation of your submission.", html)
         self.assertIn("Artist Mail", html)
         self.assertNotIn("Mail Piece", html)
         self.assertNotIn("Mail Piece", mail.outbox[0].body)
@@ -923,7 +931,6 @@ class SubmissionEmailTests(TestCase):
     @override_settings(
         EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
         SUBMISSION_EMAIL_FROM="submissions@ragezine.com",
-        SUBMISSION_EMAIL_BODY="Thanks <script>alert(1)</script>",
     )
     def test_receipt_html_escapes_submitted_text(self):
         submission = SimpleNamespace(

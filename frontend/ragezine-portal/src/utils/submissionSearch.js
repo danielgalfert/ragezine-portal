@@ -1,9 +1,8 @@
 import { titleMatchesQuery } from "./titleSearch.js";
-
-const KNOWN_TYPES = new Set(["poetry", "visual_art", "short_form_writing", "long_form_writing", "other"]);
+import { KNOWN_CATEGORY_VALUES } from "./submissionCategories.js";
 
 export function workCategory(work) {
-  return KNOWN_TYPES.has(work.submission_type) ? work.submission_type : "uncategorized";
+  return KNOWN_CATEGORY_VALUES.has(work.submission_type) ? work.submission_type : "uncategorized";
 }
 
 function fold(value) {

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
 import CountrySelect from "./CountrySelect";
+import CategorySelect from "./CategorySelect";
 import FormField from "./FormField";
 import LanguageSelect, { MAX_LANGUAGES } from "./LanguageSelect";
+import { PUBLIC_CATEGORY_VALUES } from "../utils/submissionCategories";
 import { createSubmissionBatch } from "../services/submissionService";
 import { isLikelyEmail, sanitizeCountryCode, sanitizeMultiline, sanitizeSingleLine } from "../utils/sanitize";
 
@@ -17,13 +19,6 @@ const MAX_PRONOUNS = 10;
 const MAX_FILES = 60;
 const DRAFT_KEY = "ragezine-submission-draft-v1";
 
-const TYPES = [
-  ["poetry", "Poetry"],
-  ["visual_art", "Visual art"],
-  ["short_form_writing", "Short form writing"],
-  ["long_form_writing", "Long form writing"],
-  ["other", "Other"],
-];
 const PRONOUN_SUGGESTIONS = [
   ["she/her", "She / Her"], ["he/him", "He / Him"],
   ["they/them", "They / Them"], ["she/they", "She / They"],
@@ -40,7 +35,7 @@ const emptyArtist = {
 
 function newWork(key) {
   return {
-    key, submission_type: "", title: "", description: "", year: "",
+    key, categories: [], title: "", description: "", year: "",
     language: ["English"], published_elsewhere: "", published_where: "",
     anything_else: "", textFiles: [], visualFiles: [], videoFiles: [],
     namedLinks: [], linkName: "", linkUrl: "",
@@ -66,7 +61,7 @@ function hasDraftContent(artist, works, pronounInput, socialInput) {
     artist.pronouns.length || artist.socials.length || artist.country_origin.length ||
     artist.countries_residence.length || artist.submitted_before || artist.featured_before ||
     pronounInput || socialInput || works.some((work) =>
-      work.title || work.description || work.submission_type || work.year || work.anything_else ||
+      work.title || work.description || work.categories.length || work.year || work.anything_else ||
       work.namedLinks.length || work.linkName || work.linkUrl || work.textFiles.length ||
       work.visualFiles.length || work.videoFiles.length
     )
@@ -198,6 +193,8 @@ export default function SubmissionForm() {
   const [artist, setArtist] = useState(() => ({ ...emptyArtist, ...restoredDraft?.artist }));
   const [works, setWorks] = useState(() => restoredDraft?.works?.map((work) => ({
     ...newWork(work.key), ...work,
+    categories: Array.isArray(work.categories) ? work.categories
+      : PUBLIC_CATEGORY_VALUES.has(work.submission_type) ? [work.submission_type] : [],
     language: Array.isArray(work.language) ? work.language : [work.language || "English"],
     textFiles: [], visualFiles: [], videoFiles: [],
   })) || [newWork(0)]);
@@ -303,7 +300,7 @@ export default function SubmissionForm() {
     let totalFiles = 0;
     for (const [index, work] of works.entries()) {
       const prefix = `Submission ${index + 1}: `;
-      if (!work.submission_type) return invalid(`${prefix}choose a submission type.`, `work-${work.key}-type`);
+      if (!work.categories.length) return invalid(`${prefix}select at least one category.`, `work-${work.key}-type`);
       if (sanitizeSingleLine(work.title).length < 3) return invalid(`${prefix}enter a title of at least 3 characters.`, `work-${work.key}-title`);
       if (!Array.isArray(work.language) || !work.language.length) return invalid(`${prefix}select or enter a language.`, `work-${work.key}-language`);
       if (work.language.length > MAX_LANGUAGES) return invalid(`${prefix}select up to ${MAX_LANGUAGES} languages.`, `work-${work.key}-language`);
@@ -351,7 +348,8 @@ export default function SubmissionForm() {
       featured_before: artist.featured_before === "yes",
     }));
     data.append("submissions", JSON.stringify(works.map((work) => ({
-      submission_type: work.submission_type,
+      submission_type: work.categories[0],
+      categories: work.categories,
       title: sanitizeSingleLine(work.title),
       description: sanitizeMultiline(work.description),
       year: sanitizeSingleLine(work.year),
@@ -424,16 +422,16 @@ export default function SubmissionForm() {
               <input className="portal-input" type="email" autoComplete="email" value={artist.email} onChange={(event) => updateArtist("email", event.target.value)} onBlur={(event) => updateArtist("email", sanitizeSingleLine(event.target.value))} />
             </FormField>
             <FormField id="artist-origin" label="Countries of origin *">
-              <CountrySelect value={artist.country_origin} onChange={(countries) => updateArtist("country_origin", countries)} isMulti />
+              <CountrySelect value={artist.country_origin} onChange={(countries) => updateArtist("country_origin", countries)} placeholder="Select all that apply" isMulti />
             </FormField>
             <FormField id="artist-residence" label="Countries of residence *">
-              <CountrySelect value={artist.countries_residence} onChange={(countries) => updateArtist("countries_residence", countries)} isMulti />
+              <CountrySelect value={artist.countries_residence} onChange={(countries) => updateArtist("countries_residence", countries)} placeholder="Select all that apply" isMulti />
             </FormField>
             <FormField id="artist-submitted-before" label="Have you submitted to RAGE Zine before? *">
-              <select className={`portal-input${artist.submitted_before ? "" : " portal-input-placeholder"}`} value={artist.submitted_before} onChange={(event) => updateArtist("submitted_before", event.target.value)}><option value="">Choose one...</option><option value="yes">Yes</option><option value="no">No</option></select>
+              <select className={`portal-input${artist.submitted_before ? "" : " portal-input-placeholder"}`} value={artist.submitted_before} onChange={(event) => updateArtist("submitted_before", event.target.value)}><option value="">Select one...</option><option value="yes">Yes</option><option value="no">No</option></select>
             </FormField>
             <FormField id="artist-featured-before" label="Have you been featured in RAGE Zine before? *">
-              <select className={`portal-input${artist.featured_before ? "" : " portal-input-placeholder"}`} value={artist.featured_before} onChange={(event) => updateArtist("featured_before", event.target.value)}><option value="">Choose one...</option><option value="yes">Yes</option><option value="no">No</option></select>
+              <select className={`portal-input${artist.featured_before ? "" : " portal-input-placeholder"}`} value={artist.featured_before} onChange={(event) => updateArtist("featured_before", event.target.value)}><option value="">Select one...</option><option value="yes">Yes</option><option value="no">No</option></select>
             </FormField>
           </div>
           <div className="portal-grid portal-artist-identity">
@@ -481,8 +479,8 @@ export default function SubmissionForm() {
                 {works.length > 1 && <button type="button" className="smallBtn portal-work-remove" aria-label={`Remove submission ${index + 1}`} onClick={() => setWorks((current) => current.filter((item) => item.key !== work.key))}><svg className="portal-work-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12" /></svg>remove submission</button>}
               </div>
               <div className="portal-grid portal-work-core">
-                <FormField id={`work-${work.key}-type`} label="Submission type *">
-                  <select className={`portal-input${work.submission_type ? "" : " portal-input-placeholder"}`} value={work.submission_type} onChange={(event) => updateWork(work.key, "submission_type", event.target.value)}><option value="">Choose one...</option>{TYPES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+                <FormField id={`work-${work.key}-type`} label="Categories *">
+                  <CategorySelect value={work.categories} onChange={(categories) => updateWork(work.key, "categories", categories)} />
                 </FormField>
                 <FormField id={`work-${work.key}-title`} label="Title of your submission *">
                   <input className="portal-input" value={work.title} onChange={(event) => updateWork(work.key, "title", event.target.value)} onBlur={(event) => updateWork(work.key, "title", sanitizeSingleLine(event.target.value))} />
@@ -521,7 +519,7 @@ export default function SubmissionForm() {
               <div className="portal-grid portal-work-footer">
                 <div className="portal-publication-group">
                   <FormField id={`work-${work.key}-published`} label="Has this submission been published elsewhere? *">
-                    <select className={`portal-input${work.published_elsewhere ? "" : " portal-input-placeholder"}`} value={work.published_elsewhere} onChange={(event) => updateWork(work.key, "published_elsewhere", event.target.value)}><option value="">Choose one...</option><option value="yes">Yes</option><option value="no">No</option></select>
+                    <select className={`portal-input${work.published_elsewhere ? "" : " portal-input-placeholder"}`} value={work.published_elsewhere} onChange={(event) => updateWork(work.key, "published_elsewhere", event.target.value)}><option value="">Select one...</option><option value="yes">Yes</option><option value="no">No</option></select>
                   </FormField>
                   {work.published_elsewhere === "yes" && <FormField id={`work-${work.key}-published-where`} label="If yes, where? *"><input className="portal-input" value={work.published_where} onChange={(event) => updateWork(work.key, "published_where", event.target.value)} onBlur={(event) => updateWork(work.key, "published_where", sanitizeSingleLine(event.target.value))} /></FormField>}
                   <p className="portal-help portal-restriction">RAGE Zine happily accepts submissions that have been published elsewhere, this is just for our information.</p>

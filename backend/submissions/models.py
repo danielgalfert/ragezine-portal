@@ -45,7 +45,51 @@ class Artist(models.Model):
 
 class Submission(models.Model):
     class SubmissionType(models.TextChoices):
+        ARCHIVAL_FOUND_MATERIAL = "archival_found_material", "Archival / found material"
+        CERAMICS = "ceramics", "Ceramics"
+        COLLAGE = "collage", "Collage"
+        COMICS_GRAPHIC_NOVEL = "comics_graphic_novel", "Comics / graphic novel"
+        CRAFT = "craft", "Craft"
+        DIGITAL_ART = "digital_art", "Digital art"
+        DRAWING = "drawing", "Drawing"
+        EMBROIDERY = "embroidery", "Embroidery"
+        FILM_VIDEO = "film_video", "Film / video"
+        GRAPHIC_DESIGN = "graphic_design", "Graphic design"
+        HYBRID_EXPERIMENTAL_WRITING = "hybrid_experimental_writing", "Hybrid / experimental writing"
+        ILLUSTRATION = "illustration", "Illustration"
+        INSTALLATION = "installation", "Installation"
+        INTERVIEW = "interview", "Interview"
+        JOURNALISM = "journalism", "Journalism"
+        LETTER = "letter", "Letter"
+        LONG_FORM_FICTION = "long_form_fiction", "Long-form fiction"
+        MANIFESTO = "manifesto", "Manifesto"
+        MEMOIR = "memoir", "Memoir"
+        MIXED_MEDIA = "mixed_media", "Mixed media"
+        MUSIC = "music", "Music"
+        OPINION_OP_ED = "opinion_op_ed", "Opinion / op-ed"
+        ORAL_HISTORY = "oral_history", "Oral history"
+        PAINTING = "painting", "Painting"
+        PERFORMANCE_ART = "performance_art", "Performance art"
+        PERSONAL_ESSAY = "personal_essay", "Personal essay"
+        PHOTOGRAPHY = "photography", "Photography"
+        PODCAST_AUDIO_ESSAY = "podcast_audio_essay", "Podcast / audio essay"
         POETRY = "poetry", "Poetry"
+        POSTER = "poster", "Poster"
+        PRINTMAKING = "printmaking", "Printmaking"
+        PROTEST_ART = "protest_art", "Protest art"
+        RESEARCH_ACADEMIC_WORK = "research_academic_work", "Research / academic work"
+        REVIEW_CRITICISM = "review_criticism", "Review / criticism"
+        SATIRE_HUMOUR = "satire_humour", "Satire / humour"
+        SCRIPT_SCREENPLAY = "script_screenplay", "Script / screenplay"
+        SCULPTURE = "sculpture", "Sculpture"
+        SHORT_FICTION = "short_fiction", "Short fiction"
+        SOUND_ART = "sound_art", "Sound art"
+        SPOKEN_WORD = "spoken_word", "Spoken word"
+        TESTIMONY = "testimony", "Testimony"
+        TEXTILE = "textile", "Textile"
+        TRANSLATION = "translation", "Translation"
+        TYPOGRAPHY = "typography", "Typography"
+        # Keep old values so existing submissions retain their category labels.
         VISUAL_ART = "visual_art", "Visual art"
         SHORT_FORM_WRITING = "short_form_writing", "Short form writing"
         LONG_FORM_WRITING = "long_form_writing", "Long form writing"
@@ -58,6 +102,7 @@ class Submission(models.Model):
         max_length=32,
         choices=SubmissionType.choices,
     )
+    categories = models.JSONField(default=list, blank=True)
 
     volume = models.IntegerField(default=VOLUME_NUMBER)
     artist = models.ForeignKey(
@@ -99,6 +144,12 @@ class Submission(models.Model):
         return f"{self.artist_name} — {self.title}"
 
 
+PUBLIC_CATEGORY_VALUES = tuple(
+    value for value in Submission.SubmissionType.values
+    if value not in {"visual_art", "short_form_writing", "long_form_writing", "other"}
+)
+
+
 class Work(models.Model):
     submission = models.ForeignKey(Submission, on_delete=models.CASCADE, related_name="works")
     position = models.PositiveSmallIntegerField()
@@ -106,6 +157,7 @@ class Work(models.Model):
     year = models.CharField(max_length=32, blank=True)
     description = models.TextField(blank=True)
     submission_type = models.CharField(max_length=32, choices=Submission.SubmissionType.choices)
+    categories = models.JSONField(default=list, blank=True)
     language = models.CharField(max_length=700, default="English")
     published_elsewhere = models.BooleanField(null=True, blank=True)
     published_where = models.TextField(blank=True)
