@@ -180,7 +180,7 @@ DEFAULT_FROM_EMAIL = os.getenv("SUBMISSION_EMAIL_FROM", "no-reply@danielgalfert.
 SUBMISSION_EMAIL_FROM = os.getenv("SUBMISSION_EMAIL_FROM", DEFAULT_FROM_EMAIL)
 SUBMISSION_EMAIL_SUBJECT = os.getenv(
     "SUBMISSION_EMAIL_SUBJECT",
-    "Thank you for submitting to Rage Zine",
+    "Thank you for submitting to RAGE Zine",
 )
 SUBMISSION_EMAIL_BODY = os.getenv("SUBMISSION_EMAIL_BODY", "")
 LANGUAGE_CODE = "en-us"

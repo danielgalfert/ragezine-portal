@@ -897,7 +897,7 @@ class SubmissionEmailTests(TestCase):
         self.assertEqual(sent, 1)
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].from_email, settings.SUBMISSION_EMAIL_FROM)
-        self.assertEqual(mail.outbox[0].subject, settings.SUBMISSION_EMAIL_SUBJECT)
+        self.assertEqual(mail.outbox[0].subject, "Thank you for submitting to RAGE Zine")
         self.assertIn("Thank you for submitting to Rage Zine.", mail.outbox[0].body)
         self.assertIn("Hi Artist Mail,", mail.outbox[0].body)
         self.assertIn("We received your submission.", mail.outbox[0].body)

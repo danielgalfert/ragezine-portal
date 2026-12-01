@@ -66,7 +66,7 @@ def send_submission_receipt(submission):
         return 0
 
     message = EmailMultiAlternatives(
-        subject=settings.SUBMISSION_EMAIL_SUBJECT.strip(),
+        subject=settings.SUBMISSION_EMAIL_SUBJECT.strip().replace("Rage Zine", "RAGE Zine"),
         body=_receipt_body(submission),
         from_email=from_email,
         to=[submission.email],
